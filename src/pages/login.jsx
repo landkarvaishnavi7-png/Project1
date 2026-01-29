@@ -1,19 +1,23 @@
 import { useState } from "react";
 
-function Login({ onLogin, navigate }) {
+function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const users = JSON.parse(localStorage.getItem('users') || '[]')
-    const match = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password)
-    if (match) {
-      setError('')
-      onLogin()
+    const storedUsers = JSON.parse(localStorage.getItem("usersdata"));
+    
+    if (!storedUsers) {
+      setError("No user found. Please register first.");
+      return;
+    }
+    
+    if (email === storedUsers.email && password === storedUsers.password) {
+      onLogin();
     } else {
-      setError('Invalid email or password')
+      setError("Invalid email or password");
     }
   };
 
@@ -35,14 +39,9 @@ function Login({ onLogin, navigate }) {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-
         <button type="submit">Login</button>
       </form>
       {error && <p style={{ color: "red" }}>{error}</p>}
-
-      <p style={{ marginTop: 12 }}>
-        Don't have an account? <a href="#" onClick={(e) => { e.preventDefault(); navigate('/signup') }}>Create one</a>
-      </p>
     </div>
   );
 }
